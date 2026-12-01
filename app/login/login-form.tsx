@@ -16,6 +16,7 @@ export function LoginForm({ next: nextProp, erro }: { next?: string; erro?: stri
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [sent, setSent] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
   const [error, setError] = useState<string | null>(erro ? cari.loginLinkFailed : null);
   const [busy, setBusy] = useState(false);
 
@@ -44,6 +45,18 @@ export function LoginForm({ next: nextProp, erro }: { next?: string; erro?: stri
     });
     setBusy(false);
     if (error) setError(cari.loginSenhaFalhou);
+  }
+
+  async function redefinirSenha(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const { error } = await getBrowserSupabase().auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    });
+    setBusy(false);
+    if (error) setError(cari.resetSenhaFalhou);
+    else setResetSent(true);
   }
 
   async function google() {
@@ -104,6 +117,7 @@ export function LoginForm({ next: nextProp, erro }: { next?: string; erro?: stri
           Entrar
         </Button>
       </form>
+      {resetSent && <p role="status">{cari.resetSenhaSucesso}</p>}
       {error && <p role="alert" className="text-destructive">{error}</p>}
       <p className="text-sm text-center">
         {cari.cadastroLabel}{" "}
@@ -114,6 +128,31 @@ export function LoginForm({ next: nextProp, erro }: { next?: string; erro?: stri
           Cadastre-se
         </button>
       </p>
+      <p className="text-sm text-center">
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById("reset-form")?.scrollIntoView();
+          }}
+          className="text-primary underline underline-offset-4 hover:text-primary-foreground transition-colors"
+        >
+          Esqueceu a senha?
+        </button>
+      </p>
+      <form id="reset-form" onSubmit={redefinirSenha} className="flex flex-col gap-3" style={{ display: resetSent ? "none" : "block" }}>
+        <Label htmlFor="email-reset">E-mail para redefinir senha</Label>
+        <Input
+          id="email-reset"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Button type="submit" size="lg" disabled={busy}>
+          Enviar link de redefinição
+        </Button>
+      </form>
     </main>
   );
 }

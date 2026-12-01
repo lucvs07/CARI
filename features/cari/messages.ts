@@ -44,6 +44,8 @@ export const cari = {
   cadastroSucesso: "Conta criada! Confira seu e-mail para confirmar.",
   cadastroErro: "Não consegui criar a conta. Tenta de novo.",
   loginSenhaFalhou: "E-mail ou senha incorretos. Tenta de novo.",
+  resetSenhaSucesso: "Te mandei um link para redefinir a senha. Confere seu e-mail.",
+  resetSenhaFalhou: "Não consegui enviar o link de redefinição. Tenta de novo.",
   movedToList: (name: string) => `${name} foi para a lista`,
   removed: "Removido",
   itemNameRequired: "Dá um nome para o item.",
